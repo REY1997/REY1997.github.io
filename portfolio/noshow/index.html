@@ -2140,6 +2140,21 @@ body.only .phone{border-radius:0}
 #H .h-msg.is-pb10 {
   padding-bottom: 10px;
 }
+/* opened from the cancel notification: 근당종근당 row tint 778:45793 (palette/carrot-100), fades out over 1 s, gone 3 s after the screen opens */
+#H .h-row.is-hl,
+#H .h-msg.is-hl {
+  background: #fff2ec;
+}
+#H .h-row.is-hl-out,
+#H .h-msg.is-hl-out {
+  transition: background-color 1s ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  #H .h-row.is-hl-out,
+  #H .h-msg.is-hl-out {
+    transition: none;
+  }
+}
 #H .h-bub {
   width: 220px;
   padding: 9px 12px;
@@ -2800,7 +2815,8 @@ body.only .phone{border-radius:0}
   <div class="h-home"></div>
 </section>
 
-<!-- answers: 546:26781 (답변 없음), 657:39370 (지각), 566:28615 (취소), 603:36932 (scenario 3) -->
+<!-- answers: 546:26781 (답변 없음), 657:39370 (지각), 566:28615 (취소), 603:36932 (scenario 3).
+     From the cancel notification: 취소 tab with 근당종근당 highlighted, 778:45789 -->
 <section class="scr" data-scr="answers">
   <div class="h-scroll h-ans-body">
     <div class="h-ans-cardwrap">
@@ -2958,12 +2974,13 @@ body.only .phone{border-radius:0}
         const a = play(from, [{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }], 340);
         after(a, function () { if (!stillUsed(from)) { from.classList.remove('on'); from.style.zIndex = ''; } });
       },
-      open: function (name) {
+      open: function (name, under) {
         const to = scr(name);
         if (!to) return warn('화면 없음: ' + name);
         const from = scr(api.current());
         api.sheet.close(true);
-        stack = [name];
+        // under: screens kept below for 뒤로가기 (e.g. a notification opening a sub page)
+        stack = (Array.isArray(under) ? under.filter(function (n) { return n !== name && !!scr(n); }) : []).concat([name]);
         to.classList.add('on');
         to.style.zIndex = '2';
         if (from && from !== to) from.style.zIndex = '1';
@@ -3066,20 +3083,18 @@ body.only .phone{border-radius:0}
         { text: '「직접 입력」을 누르면 문장을 고쳐 쓸 수 있어요. 키보드로 입력해 보세요.', key: 'p-edit' },
         { text: '메시지 없이 시트를 닫거나 「취소」를 눌러도 참여가 취소되고 채팅방에서 나가요.', key: 'p-cancel-only' },
         { text: '「늦어요」를 고르면 시간 칩이 열리고, 모임장 쪽 지각 수가 늘어요.', key: 'p-late' },
-        { text: '「제때 도착해요」로 답하면 모임장 쪽 제때도착 수가 늘어요.', key: 'p-ontime' }
+        { text: '「제때 도착해요」로 답하면 모임장 쪽 제때 도착 수가 늘어요.', key: 'p-ontime' }
       ]
     },
     2: {
       name: '모임장이 확인하고 답장',
       steps: [
         { who: '모임장', text: '잠금화면에서 근당종근당 알림 누르기', key: 'h-notif' },
-        { who: '모임장', text: '「참여 여부 답변 보기」 누르기', key: 'h-answers' },
-        { who: '모임장', text: '「지각」 탭 보기', key: 'h-tab-late' },
-        { who: '모임장', text: '「취소」 탭 보기', key: 'h-tab-cancel' },
         { who: '모임장', text: '근당종근당 「채팅하기」 누르기', key: 'h-dm' },
         { who: '모임장', text: '빠른 답장 눌러 보내기', key: 'h-reply' }
       ],
       alts: [
+        { text: '「지각」 탭을 누르면 늦는 사람과 늦는 시간을 볼 수 있어요.', key: 'h-tab-late' },
         { text: '모임장봇 알림을 누르면 단체 채팅방으로 가요.', key: 'h-bot' },
         { text: '단체 채팅방의 「바로가기」로도 참여 여부 답변을 볼 수 있어요.', key: 'h-shortcut' }
       ]
@@ -3653,7 +3668,7 @@ body.only .phone{border-radius:0}
   ];
   const TABS = [
     ["none", "답변 없음"],
-    ["ontime", "제때도착"],
+    ["ontime", "제때 도착"], // spaced as in 778:45789 and 566:28615 (12/4 choice)
     ["late", "지각"],
     ["cancel", "취소"],
   ];
@@ -3792,6 +3807,8 @@ body.only .phone{border-radius:0}
     let html =
       '<div class="h-row' +
       (hasMsg ? " has-msg" : "") +
+      '" data-id="' +
+      id +
       '">' +
       avatar(id, cancel) +
       '<div class="h-txt"><div class="h-nm"><span class="h-nm-t">' +
@@ -3805,6 +3822,8 @@ body.only .phone{border-radius:0}
       html +=
         '<div class="h-msg' +
         (m.pb10 ? " is-pb10" : "") +
+        '" data-id="' +
+        id +
         '"><div class="h-bub ' +
         (s3look ? "is-fill" : "is-line") +
         '">' +
@@ -4009,6 +4028,40 @@ body.only .phone{border-radius:0}
     Proto.step("h-mark");
   }
 
+  /* Cancel notification opens 참여 여부 답변 on the 취소 tab, 출석 체크 below for 뒤로가기.
+     근당종근당's row and message are tinted, then fade out so the tint is gone 3 s after
+     the screen is in place (778:45789; 은영님: 3초만, 페이드아웃으로) */
+  const HL_MS = 3000; // whole highlight, fade included
+  const FADE_MS = 1000; // last part: fade-out (h.css .is-hl-out)
+  const OPEN_MS = 380; // ph.open transition, so the 3 s start once the screen is in place
+  let hlTimer = 0;
+  function highlightMe(hold) {
+    clearTimeout(hlTimer);
+    const els = qa(
+      '.scr[data-scr="answers"] [data-h="ans-rows"] > [data-id="' + ME + '"]',
+    );
+    els.forEach(function (el) {
+      el.classList.remove("is-hl-out");
+      el.classList.add("is-hl");
+    });
+    if (hold) return;
+    hlTimer = setTimeout(function () {
+      els.forEach(function (el) {
+        el.classList.add("is-hl-out");
+        el.classList.remove("is-hl");
+      });
+    }, OPEN_MS + HL_MS - FADE_MS);
+  }
+
+  function openFromCancelNotif() {
+    st.tab = "cancel";
+    st.dot = false;
+    render();
+    q(".h-ans-body").scrollTop = 0;
+    ph.open("answers", ["attend"]);
+    highlightMe(false);
+  }
+
   function openAnswers() {
     st.tab = "none";
     renderAnswers(counts());
@@ -4033,7 +4086,7 @@ body.only .phone{border-radius:0}
     if (!t || !root.contains(t)) return;
     switch (t.dataset.act) {
       case "notif-cancel":
-        ph.open("attend");
+        openFromCancelNotif();
         Proto.step("h-notif");
         break;
       case "notif-bot":
@@ -4114,6 +4167,7 @@ body.only .phone{border-radius:0}
 
   /* ---------- events ---------- */
   Proto.bus.on("scenario", function (n) {
+    clearTimeout(hlTimer);
     fresh(n === 2 || n === 3 ? n : 1);
     input.value = "";
     qa(".h-scroll, .h-dm-chips").forEach(function (el) {
@@ -4141,6 +4195,12 @@ body.only .phone{border-radius:0}
       if (st.tab === "cancel") st.dot = false;
       render();
       ph.reset(["attend", "answers"]);
+    } else if (k === "cancel-hl") {
+      st.tab = "cancel";
+      st.dot = false;
+      render();
+      ph.reset(["attend", "answers"]);
+      highlightMe(true);
     } else if (k === "replied") {
       st.out = ["괜찮아요!"];
       render();
