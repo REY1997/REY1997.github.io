@@ -3250,8 +3250,11 @@ body.only .phone{border-radius:0}
   var MINE_LABEL = { ontime: "제때 도착해요", late: "늦어요", cancel: "참여가 어려워요" };
   var MSG_DEFAULT =
     "갑자기 일이 생겨서 오늘 참여가 어려워요. 미리 말씀 못 드려 죄송해요.";
+  /* the sheet opens with 「개인 사정이 있어요」 pressed, and that chip's sentence is
+     the default one, so going back to it after another chip gives the same text (12/4) */
+  var CHIP_DEFAULT = 0;
   var CHIP_TEXT = [
-    "개인 사정으로 오늘 참여가 어려워요. 다음에 뵐게요.",
+    MSG_DEFAULT,
     "몸이 좀 안 좋아서 오늘은 쉬어야 할 것 같아요. 다음에 꼭 뵐게요.",
     "일정을 잘못 확인해서 오늘 참여가 어려워요. 죄송해요.",
   ];
@@ -3299,7 +3302,7 @@ body.only .phone{border-radius:0}
     sent: null, // last answer sent: { opt, late }
     opt: null,
     late: LATE_DEFAULT,
-    chip: -1,
+    chip: CHIP_DEFAULT,
     text: MSG_DEFAULT,
     edit: false,
   };
@@ -3368,7 +3371,7 @@ body.only .phone{border-radius:0}
   }
 
   function resetMsg() {
-    st.chip = -1;
+    st.chip = CHIP_DEFAULT;
     st.text = MSG_DEFAULT;
     setEdit(false, true);
     el.rchipRow.scrollLeft = 0;
