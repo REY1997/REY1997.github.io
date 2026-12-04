@@ -1501,10 +1501,13 @@ body.only .phone{border-radius:0}
     0 1px 2px rgba(0, 0, 0, 0.18),
     0 0 24px rgba(255, 255, 255, 0.25);
 }
+/* bottom-anchored like the iOS lock screen (은영님 12/4): 모임장봇 ends on 718 as in the deck
+   (852 - 134), so before the cancel notification the live activity and 모임장봇 sit low,
+   and the new notification pushes the live activity up. With the message it lands on 362 */
 #H .h-lock-col {
   position: absolute;
   left: 14px;
-  top: 362px;
+  bottom: 134px;
   width: 365px;
   display: flex;
   flex-direction: column;
@@ -3840,26 +3843,27 @@ body.only .phone{border-radius:0}
     kurimanju: { name: "쿠리만쥬", av: "kurimanju", pb10: true },
     angttiangangtti: { name: "앙띠앙앙띠", av: "angttiangangtti" },
   };
-  // 출석 체크 list: frame order (546:23365) first, then the rest by answer tab order
+  // 출석 체크 list (은영님 12/4): 모임장 first, then everyone in 가나다 order, the same in every
+  // scenario (checked with localeCompare "ko"). The deck's 장 9 and 장 11 rows still use the old order
   const ALL_ORDER = [
     "yanggyejang",
-    "gangmanchun",
-    "geundang",
-    "boba",
-    "hachiware",
-    "ryangjina",
-    "daesung",
-    "angtti",
-    "kkyukkyak",
-    "angang",
-    "giyomi",
-    "suji",
-    "boramae",
-    "ibra",
-    "soju",
-    "gangajigang",
-    "kurimanju",
-    "angttiangangtti",
+    "gangmanchun", // 강만춘
+    "gangajigang", // 강아지강
+    "geundang", // 근당종근당
+    "giyomi", // 긔요미
+    "kkyukkyak", // 뀨꺅
+    "daesung", // 대성에미친여성
+    "ryangjina", // 량진아
+    "boramae", // 보라매공쥬
+    "boba", // 보바
+    "soju", // 소주한잔
+    "suji", // 수지
+    "angtti", // 앙띠
+    "angttiangangtti", // 앙띠앙앙띠
+    "angang", // 앙앙잉잉
+    "ibra", // 이브라히모비치즐라탄
+    "kurimanju", // 쿠리만쥬
+    "hachiware", // 하치와레
   ];
   const BASE_NONE = ["geundang", "angtti", "boramae", "ibra"];
   const BASE_ONTIME = ["boba", "hachiware", "daesung"];
@@ -3899,21 +3903,6 @@ body.only .phone{border-radius:0}
     angang: "9:31",
     suji: "9:31",
   };
-  // scenario 3 출석 체크 list: the deck 817:58196 order (앙띠 under 강만춘), then 량진아 (the cut-off row), then the rest as ALL_ORDER
-  const S3_TOP = [
-    "yanggyejang",
-    "gangmanchun",
-    "angtti",
-    "angang",
-    "suji",
-    "hachiware",
-    "ryangjina",
-  ];
-  const S3_ORDER = S3_TOP.concat(
-    ALL_ORDER.filter(function (id) {
-      return S3_TOP.indexOf(id) === -1;
-    }),
-  );
   // scenario 3: answered 제때 도착 later and attended, so only 앙띠 is left in 답변 없음 / 출석 전 (deck 817:54675).
   // Added on top in this order, so 이브라히모비치즐라탄 stays first in 제때 도착
   const S3_ANSWERED = ["boramae", "ibra"];
@@ -4155,7 +4144,7 @@ body.only .phone{border-radius:0}
     }).join("");
     const ids = sticky
       ? attIds
-      : (st.scn === 3 ? S3_ORDER : ALL_ORDER).filter(function (id) {
+      : ALL_ORDER.filter(function (id) {
           if (st.chip === "all") return true;
           if (MEM[id].host) return st.chip === "att"; // 모임장 is counted in 「출석」
           const k = (st.ans[id] || {}).kind;
@@ -4241,14 +4230,15 @@ body.only .phone{border-radius:0}
   }
 
   /* ---------- actions ---------- */
-  // new 「일요일 요가해요」 notification slides in on top of 모임장봇
-  // before = offsetTop of 모임장봇 measured while the new notification was still hidden
+  // new 「일요일 요가해요」 notification comes in between the live activity and 모임장봇.
+  // The list is bottom-anchored (h.css), so 모임장봇 stays and the live activity moves up.
+  // before = offsetTop of the list measured while the new notification was still hidden
   function notifIn(before) {
     const n = q(".h-noti-cancel");
-    const bot = q(".h-noti-bot");
-    const dy = before - bot.offsetTop;
+    const live = q(".h-live");
+    const dy = before - q(".h-lock-col").offsetTop;
     if (reduced || ph.current() !== "lock") return;
-    bot.animate(
+    live.animate(
       [{ transform: "translateY(" + dy + "px)" }, { transform: "none" }],
       { duration: 460, easing: EASE },
     );
@@ -4269,7 +4259,7 @@ body.only .phone{border-radius:0}
       delete st.att[ME];
       st.dot = true;
       const shown = !!st.notif;
-      const before = q(".h-noti-bot").offsetTop;
+      const before = q(".h-lock-col").offsetTop;
       st.notif = { msg: msg };
       render();
       if (!shown && animate) notifIn(before);
