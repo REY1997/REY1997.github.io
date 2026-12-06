@@ -68,6 +68,8 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFo
 .steps li.cur .mk{box-shadow:inset 0 0 0 1.5px var(--brand);color:var(--brand)}
 .steps li.done .mk,.alts li.done .mk{background:var(--brand);box-shadow:none;color:#fff}
 .steps li.opt .t::after{content:" (선택)";font-weight:400}
+.steps .from{all:unset;cursor:pointer;flex:none;margin-left:auto;padding-left:8px;font-size:12.5px;font-weight:600;line-height:21px;color:var(--brand);white-space:nowrap}
+.steps .from:hover{text-decoration:underline;text-underline-offset:3px}
 .alts{gap:8px}
 .alts li{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;color:var(--ink2);letter-spacing:-0.2px}
 .alts .mk{width:16px;height:16px;margin-top:2px}
@@ -3261,6 +3263,16 @@ body.only .phone{border-radius:0}
       ]
     },
     2: {
+      name: '모임장: 일정 시작 전 답변 없는 사람 확인',
+      steps: [
+        { who: '모임장', text: '출석 체크에서 「참여 여부 답변 보기」 누르기', key: 'h-answers', from: 'attend' },
+        { who: '모임장', text: '잠금화면에서 모임장봇 알림 누르기', key: 'h-bot', from: 'lock' },
+        { who: '모임장', text: '단체 채팅방 모임장봇 카드의 「바로가기」 누르기', key: 'h-shortcut' }
+      ],
+      alts: [],
+      note: '출석 체크와 모임장봇 「바로가기」 모두 「참여 여부 답변」의 답변 없음 탭으로 열려요. 「여기서 시작」을 누르면 모임장 폰이 그 화면으로 가요.'
+    },
+    3: {
       name: '모임장: 취소를 확인하고 1:1 답장',
       steps: [
         { who: '모임장', text: '잠금화면에서 근당종근당 취소 알림 누르기', key: 'h-notif' },
@@ -3274,7 +3286,7 @@ body.only .phone{border-radius:0}
         { text: '「지각」 탭을 누르면 늦는 사람과 늦는 시간을 볼 수 있어요.', key: 'h-tab-late' }
       ]
     },
-    3: {
+    4: {
       name: '모임장: 일정 시작 뒤 답변 없는 사람 확인',
       steps: [
         { who: '모임장', text: '출석 체크에서 「출석 전」 칩 누르기', key: 'h-filter-before' },
@@ -3290,7 +3302,7 @@ body.only .phone{border-radius:0}
   const done = new Set();
   const $ = function (id) { return document.getElementById(id); };
 
-  $('scn').innerHTML = [1, 2, 3].map(function (n) {
+  $('scn').innerHTML = [1, 2, 3, 4].map(function (n) {
     return '<button type="button" data-s="' + n + '"><span class="n">' + n + '</span><span>' + SCN[n].name + '</span></button>';
   }).join('');
 
@@ -3303,7 +3315,7 @@ body.only .phone{border-radius:0}
       let cls = d ? 'done' : '';
       if (!d && !st.opt && !marked) { cls = 'cur'; marked = true; }
       if (st.opt) cls += ' opt';
-      return '<li class="' + cls + '"><span class="mk">' + (d ? CHECK : (i + 1)) + '</span><span class="t"><span class="who">' + st.who + '</span>' + st.text + '</span></li>';
+      return '<li class="' + cls + '"><span class="mk">' + (d ? CHECK : (i + 1)) + '</span><span class="t"><span class="who">' + st.who + '</span>' + st.text + '</span>' + (st.from ? '<button type="button" class="from" data-from="' + st.from + '">여기서 시작</button>' : '') + '</li>';
     }).join('');
     $('altSec').hidden = !sc.alts.length;
     $('alts').innerHTML = sc.alts.map(function (a) {
@@ -3318,7 +3330,7 @@ body.only .phone{border-radius:0}
     cur = n;
     done.clear();
     bus.emit('scenario', n);
-    const t = n === 3 ? '9:41' : '8:50';
+    const t = n === 4 ? '9:41' : '8:50';
     phones.P.clock(t);
     phones.H.clock(t);
     renderGuide();
@@ -3329,6 +3341,11 @@ body.only .phone{border-radius:0}
     if (b) setScenario(Number(b.dataset.s));
   });
   $('again').addEventListener('click', function () { setScenario(cur); });
+  /* 「여기서 시작」: 모임장 폰을 그 단계의 진입 화면으로 (체크한 단계는 그대로) */
+  $('steps').addEventListener('click', function (e) {
+    const b = e.target.closest('button[data-from]');
+    if (b) bus.emit('entry', b.dataset.from);
+  });
 
   /* 화면 크기에 맞춰 줄이기 */
   const stage = $('stage');
@@ -4359,7 +4376,6 @@ body.only .phone{border-radius:0}
       case "shortcut":
         openAnswers();
         Proto.step("h-shortcut");
-        Proto.step("h-answers");
         break;
       case "answers":
         openAnswers();
@@ -4431,15 +4447,27 @@ body.only .phone{border-radius:0}
   /* ---------- events ---------- */
   Proto.bus.on("scenario", function (n) {
     clearTimeout(hlTimer);
-    fresh(n === 2 || n === 3 ? n : 1);
+    // guide scenario → data: 1 before the cancel, 2 and 3 after it (8:50), 4 after the start (9:41)
+    fresh(n === 4 ? 3 : n === 2 || n === 3 ? 2 : 1);
     input.value = "";
     qa(".h-scroll, .h-dm-chips").forEach(function (el) {
       el.scrollTop = 0;
       el.scrollLeft = 0;
     });
     render();
-    ph.reset(st.scn === 3 ? "attend" : "lock");
+    ph.reset(n === 2 || n === 4 ? "attend" : "lock");
     syncLockClock();
+  });
+
+  // guide 「여기서 시작」: put the host phone on an entry screen, answers and checks kept
+  Proto.bus.on("entry", function (scr) {
+    if (!st || ["attend", "lock", "group"].indexOf(scr) === -1) return;
+    st.chip = "all";
+    render();
+    qa(".h-scroll").forEach(function (el) {
+      el.scrollTop = 0;
+    });
+    ph.reset(scr);
   });
 
   Proto.bus.on("answer", function (a) {
@@ -4482,7 +4510,7 @@ body.only .phone{border-radius:0}
 /* 시작: 장면 1 (또는 ?s=), 주소로 화면·시트 바로 열기 (?p= ?ps= ?h= ?hs= ?pd= ?hd=) */
 (function () {
   const q = Proto.params;
-  const s = Math.min(3, Math.max(1, parseInt(q.get('s') || '1', 10) || 1));
+  const s = Math.min(4, Math.max(1, parseInt(q.get('s') || '1', 10) || 1));
   Proto._setScenario(s);
   const P = Proto.phone('P'), H = Proto.phone('H');
   P._instant(true); H._instant(true);
