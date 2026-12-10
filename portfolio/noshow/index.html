@@ -3223,7 +3223,7 @@ body.only .off{display:none}
   <aside class="guide" id="guide">
     <div>
       <h1 class="g-title">당근모임 노쇼 경험 개선<br>프로토타입</h1>
-      <p class="g-desc" id="gDesc">참가자 근당종근당과 모임장 양계장의 폰이에요. 참가자가 답하면 모임장 화면의 알림과 숫자가 바로 바뀌어요.</p>
+      <p class="g-desc" id="gDesc">참가자 근당종근당과 모임장 양계장의 폰이에요. 10분 전에 알리는 경우(해결 1)와 아무 말 없이 안 오는 경우(해결 2)를 보여드려요. 참가자가 답하면 모임장 화면의 알림과 숫자가 바로 바뀌어요.</p>
       <div class="tl"><span class="tl-bar"><span class="tl-fill" id="tlFill"></span></span><ol class="tl-stops" id="tlStops" aria-label="시간 흐름"></ol></div>
     </div>
     <section class="g-sec">
@@ -3416,101 +3416,72 @@ body.only .off{display:none}
      sit·think = 안내 패널 「상황」(그 시각 이야기, 인물 속마음), p = 왼쪽 폰 참가자 (없으면 근당종근당) */
   /* 상황 칸 프로필 사진 (은영님 12/7 「프로필도 띄워줘」): 모임장 화면 멤버 목록과 같은 그림 */
   const AVA = { '양계장': 'data:image/jpeg;base64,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', '근당종근당': 'data:image/jpeg;base64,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', '앙띠': 'data:image/jpeg;base64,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' };
+  /* 12/9 덱 기준 (은영님 「지금 덱 기준으로」, 팝업 「덱대로 3장면」): 근당종근당 한 사람의 두 갈래.
+     해결 1 = 답하고 취소 (덱 9~12장), 해결 2 = 끝까지 답하지 않음 (덱 13장 287:546).
+     안쪽 번호 2·3·4는 parts/*.js 데이터 분기와 맞추려고 그대로 두고, 화면에는 1·2·3으로 보임.
+     예전 장면 1(시작 전 답변 없는 사람 확인)은 장면 3의 「여기서 시작」으로, 5(다시 묻기)는 덱에서 빠져 뺌 */
   const SCN = {
-    1: {
-      name: '모임장: 일정 시작 전 답변 없는 사람 확인',
-      at: 1,
-      sit: '일정 10분 전, 모임 장소로 가던 양계장님이 모임장봇 알림을 봐요.',
-      think: ['양계장', '아직 답 안 한 사람이 누구지? 한번 봐야겠다'],
-      off: { P: '근당종근당은 아직 자는 중이에요' },
-      steps: [
-        { who: '모임장', text: '잠금화면에서 모임장봇 알림 누르기', key: 'h-bot', from: 'lock' },
-        { who: '모임장', text: '단체 채팅방 모임장봇 카드의 「바로가기」 누르기', key: 'h-shortcut' },
-        { who: '모임장', text: '출석 체크에서 「참여 여부 답변 보기」 누르기', key: 'h-answers', from: 'attend' }
-      ],
-      alts: [],
-      note: '모임장봇 「바로가기」와 출석 체크 모두 「참여 여부 답변」의 답변 없음 탭으로 열려요. 「여기서 시작」을 누르면 모임장 폰이 그 화면으로 가요.'
-    },
     2: {
-      name: '참가자: 모임장봇 질문에 답하고 취소',
+      name: '해결 1 · 참가자: 모임장봇 질문에 답하고 취소',
       at: 1,
-      sit: '늦잠을 자던 근당종근당님이 이제 막 깼어요. 잠금화면에 모임장봇 알림이 와 있어요.',
-      think: ['근당종근당', '헐 벌써 8시 50분이네? 지금이라도 취소 눌러야겠다 ㅠㅠ'],
-      off: { H: '근당종근당이 메시지를 보내면 켜져요', P: '모임장이 답장을 보내면 켜져요' },
+      sit: '늦잠을 자던 근당종근당님이 시작 10분 전에야 모임장봇 알림을 봤어요. 「모임장님이 일정을 진행하는 데 도움이 된다」는 문구를 보고, 선택지를 눌러 답해요.',
+      think: ['근당종근당', '굳이 이야기할 필요 없지 않을까? 그래도 알림이 왔으니 답은 해야겠다'],
+      off: { H: '근당종근당이 메시지를 보내면 켜져요', P: '근당종근당은 취소하고 채팅방을 나갔어요' },
       steps: [
         { who: '참가자', text: '잠금화면에서 모임장봇 알림 누르기', key: 'p-open' },
         { who: '참가자', text: '채팅방 카드의 「답변하기」 누르기', key: 'p-sheet' },
         { who: '참가자', text: '「참여가 어려워요」 고르고 「답변하기」', key: 'p-pick-cancel' },
         { who: '참가자', text: '칩을 눌러 메시지 바꿔 보기', key: 'p-chip', opt: true },
         { who: '참가자', text: '「메시지 남기기」 누르기', key: 'p-send' },
-        { who: '모임장', text: '잠금화면에 새로 온 알림 누르기', key: 'h-notif' },
-        { who: '모임장', text: '근당종근당 「1:1 채팅」에서 답장 보내기', key: 'h-reply' }
+        { who: '모임장', text: '잠금화면에 새로 온 알림 누르기', key: 'h-notif' }
       ],
       alts: [
         { text: '연필 버튼을 누르면 문장을 고쳐 쓸 수 있어요. 키보드로 입력해 보세요.', key: 'p-edit' },
         { text: '양계장 칩의 X를 누르면 모임 채팅방에만 보내요. 모임장 1:1 채팅에는 가지 않아요.', key: 'p-host-off' },
         { text: '메시지 없이 시트를 닫거나 「취소」를 눌러도 참여가 취소되고 채팅방에서 나가요.', key: 'p-cancel-only' },
-        { text: '「늦어요」를 고르면 시간 칩이 열리고, 모임장 쪽 지각 수가 늘어요.', key: 'p-late' },
+        { text: '「늦어요」를 고르면 몇 분 늦는지 고르는 칩이 열리고, 모임장 쪽 지각 수가 늘어요.', key: 'p-late' },
         { text: '「제때 도착해요」로 답하면 모임장 쪽 제때 도착 수가 늘어요.', key: 'p-ontime' },
         { text: '답한 뒤 카드의 「답변 변경」을 누르면 답을 다시 고를 수 있어요.', key: 'p-change' }
       ]
     },
     3: {
-      name: '모임장: 취소를 확인하고 1:1 답장',
+      name: '해결 1 · 모임장: 참여 여부 답변에서 취소 확인',
       at: 1,
       sit: '양계장님 폰에 근당종근당님의 취소 알림이 왔어요. 감기 기운이 있어서 쉬겠다는 메시지도 같이 왔어요.',
-      think: ['양계장', '아이고 감기라니.. 푹 쉬라고 답장해야겠다'],
+      think: ['양계장', '근당종근당님은 못 오는구나. 다른 분들은 어떻게 되지?'],
       off: { P: '근당종근당은 취소하고 채팅방을 나갔어요' },
       steps: [
-        { who: '모임장', text: '잠금화면에서 근당종근당 취소 알림 누르기', key: 'h-notif' },
-        { who: '모임장', text: '취소 탭에서 근당종근당 「1:1 채팅」 누르기', key: 'h-dm' },
-        { who: '모임장', text: '빠른 답장 눌러 보내기', key: 'h-reply' }
+        { who: '모임장', text: '잠금화면에서 근당종근당 취소 알림 누르기', key: 'h-notif', from: 'lock' },
+        { who: '모임장', text: '「지각」 탭에서 늦는 사람과 늦는 시간 보기', key: 'h-tab-late' },
+        { who: '모임장', text: '출석 체크에서 「참여 여부 답변 보기」 누르기', key: 'h-answers', from: 'attend', opt: true },
+        { who: '모임장', text: '단체 채팅방 모임장봇 카드의 「바로가기」 누르기', key: 'h-shortcut', from: 'group', opt: true }
       ],
       alts: [
-        { text: '출석 체크의 「참여 여부 답변 보기」로도 참여 여부 답변을 볼 수 있어요.', key: 'h-answers' },
         { text: '모임장봇 알림을 누르면 단체 채팅방으로 가요.', key: 'h-bot' },
-        { text: '단체 채팅방 카드의 「바로가기」로도 참여 여부 답변을 볼 수 있어요.', key: 'h-shortcut' },
-        { text: '「지각」 탭을 누르면 늦는 사람과 늦는 시간을 볼 수 있어요.', key: 'h-tab-late' }
-      ]
+        { text: '취소 탭의 「1:1 채팅」으로 근당종근당에게 답장할 수 있어요.', key: 'h-dm' }
+      ],
+      note: '출석 체크, 알림, 모임장봇 카드 어디서든 바로 들어와, 화면을 오가며 인원을 맞춰 보지 않아도 돼요. 「여기서 시작」을 누르면 모임장 폰이 그 화면으로 가요.'
     },
     4: {
-      name: '모임장: 일정 시작 뒤 답변 없는 사람 확인',
+      name: '해결 2 · 모임장: 끝까지 답하지 않은 참가자 확인',
       at: 3,
-      sit: '일정이 시작되고 40분쯤 지났어요. 출석 체크를 하는데 아직 안 온 멤버가 있어요.',
-      think: ['양계장', '앙띠님은 답도 없고 아직 안 왔네.. 따로 연락해 봐야 하나'],
-      off: { P: '근당종근당은 취소하고 채팅방을 나갔어요' },
+      sit: '근당종근당님이 끝까지 답하지 않은 경우예요. 일정이 시작됐지만 답변도 없고, 모임 장소에 나오지 않았어요.',
+      think: ['양계장', '근당종근당님은 답도 없고 안 오셨네. 오지 않는다고 보고 진행해야겠다'],
+      off: { P: '근당종근당은 끝까지 답하지 않았어요' },
       steps: [
         { who: '모임장', text: '출석 체크에서 「출석 전」 칩 누르기', key: 'h-filter-before' },
-        { who: '모임장', text: '「참여 여부 답변 보기」에서 답변 없는 앙띠 확인', key: 'h-answers' },
+        { who: '모임장', text: '「참여 여부 답변 보기」에서 답변 없는 근당종근당 확인', key: 'h-answers' },
         { who: '모임장', text: '늦게 온 사람이 있으면 「출석」 누르기', key: 'h-mark', opt: true }
       ],
-      alts: [],
-      note: '이 장면은 모임장 화면만 움직여요. 참가자는 이미 취소한 상태예요.'
-    },
-    /* 추가 제안 (장표 13쪽, 은영님 12/7): 앙띠 폰 9:00. 모임장 폰은 앙띠가 답하면 켜지고 취소 알림이 와요 */
-    5: {
-      name: '추가 제안: 시작 시간에 답변 없는 참가자에게 다시 묻기',
-      at: 2,
-      p: '앙띠',
-      sit: '일정이 시작됐는데 앙띠님은 아직 답이 없어요. 모임장봇이 앙띠님에게만 다시 물어봐요.',
-      think: ['앙띠', '앗 오늘 모임이었지.. 연락도 못 드렸네, 지금이라도 말씀드려야겠다'],
-      off: { H: '양계장님은 모임을 진행하는 중이에요.\n앙띠가 답하면 켜져요', P: '앙띠는 취소하고 채팅방을 나갔어요' },
-      steps: [
-        { who: '참가자', text: '잠금화면에서 모임장봇 알림 누르기', key: 'p-open' },
-        { who: '참가자', text: '채팅방 두 번째 카드의 「답변하기」 누르기', key: 'p-sheet' },
-        { who: '참가자', text: '「참여가 어려워요」 고르고 「답변하기」', key: 'p-pick-cancel' },
-        { who: '참가자', text: '「메시지 남기기」 누르기', key: 'p-send' },
-        { who: '모임장', text: '잠금화면에 새로 온 알림 누르기', key: 'h-notif' }
-      ],
       alts: [
-        { text: '「늦어요」로 답하면 모임장 쪽 지각에 앙띠가 들어가요.', key: 'p-late' },
-        { text: '메시지 없이 시트를 닫거나 「취소」를 눌러도 참여가 취소되고 채팅방에서 나가요.', key: 'p-cancel-only' }
+        { text: '「지각」 탭에서 누가 몇 분 늦는지 볼 수 있어요.', key: 'h-tab-late' },
+        { text: '「취소」 탭에서 취소한 사람이 남긴 메시지를 볼 수 있어요.', key: 'h-tab-cancel' }
       ],
-      note: '모임장이 직접 연락할 필요 없이, 일정 시작 시간에 답변 없는 멤버에게 알림을 줘요. 모임장은 모임을 진행하며, 앙띠님께 답변만 전달받을 수 있어요.'
+      note: '참석·지각 예정과 취소를 한눈에 확인해, 끝까지 답하지 않은 사람은 오지 않는다고 예상하고 일정을 진행할 수 있어요. 이 장면은 모임장 화면만 움직여요.'
     }
   };
   const CHECK = '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-4.9" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  let cur = 1;
+  let cur = 2;
   const done = new Set();
   const $ = function (id) { return document.getElementById(id); };
   /* 시간 흐름: 장면의 at 이 가리키는 시각이 폰 시계에도 들어감 */
@@ -3543,8 +3514,8 @@ body.only .off{display:none}
     });
   }
 
-  $('scn').innerHTML = Object.keys(SCN).map(Number).map(function (n) {
-    return '<button type="button" data-s="' + n + '"><span class="n">' + n + '</span><span>' + SCN[n].name + '</span></button>';
+  $('scn').innerHTML = Object.keys(SCN).map(Number).map(function (n, i) {
+    return '<button type="button" data-s="' + n + '"><span class="n">' + (i + 1) + '</span><span>' + SCN[n].name + '</span></button>';
   }).join('');
 
   function renderGuide(now) {
@@ -3588,7 +3559,7 @@ body.only .off{display:none}
     done.clear();
     const pn = SCN[n].p || '근당종근당';
     $('capP').textContent = pn;
-    $('gDesc').textContent = '참가자 ' + pn + josa(pn) + ' 모임장 양계장의 폰이에요. 참가자가 답하면 모임장 화면의 알림과 숫자가 바로 바뀌어요.';
+    $('gDesc').textContent = '참가자 ' + pn + josa(pn) + ' 모임장 양계장의 폰이에요. 10분 전에 알리는 경우(해결 1)와 아무 말 없이 안 오는 경우(해결 2)를 보여드려요. 참가자가 답하면 모임장 화면의 알림과 숫자가 바로 바뀌어요.';
     bus.emit('scenario', n);
     const t = TL[SCN[n].at].t;
     phones.P.clock(t);
@@ -4075,11 +4046,12 @@ body.only .off{display:none}
     root.classList.toggle("p-s5", s5);
     applyNoti();
     st.sent = null;
-    st.answered = n === 3 || n === 4;
+    st.answered = n === 3; /* 4 (해결 2): never answered */
     renderBot();
     resetAnswer();
     resetMsg();
-    if (n === 3 || n === 4) ph.reset("event"); /* already cancelled, so no chat room underneath */
+    if (n === 3) ph.reset("event"); /* already cancelled, so no chat room underneath */
+    else if (n === 4) ph.reset("chat"); /* 해결 2 at 9:41: the lock wallpaper has 8:50 baked in, so show the unanswered card */
     else ph.reset("lock");
     if (s5) notiIn();
   });
@@ -4306,12 +4278,15 @@ body.only .off{display:none}
     BASE_CANCEL.forEach(function (x) {
       setAnswer(x[0], "cancel", null, x[1]);
     });
-    if (n >= 2) {
+    // 4 (해결 2, 12/9 deck 287:546): 근당종근당 never answers, so he stays in 답변 없음 and 출석 전.
+    // 앙띠 takes the 취소 row with the same 감기 message, as in the deck's 취소 tab
+    if (n === 2 || n === 3) {
       setAnswer(ME, "cancel", null, S2_MSG, true);
       st.notif = { msg: S2_MSG };
       st.dot = true;
     }
-    if (n === 3) {
+    if (n >= 3) {
+      if (n === 4) setAnswer("angtti", "cancel", null, S2_MSG, true);
       S3_ANSWERED.forEach(function (id) {
         setAnswer(id, "ontime", null, null, true);
       });
@@ -4464,7 +4439,7 @@ body.only .off{display:none}
   function renderAttend(c, sticky) {
     const scr = q('.scr[data-scr="attend"]');
     q('[data-h="prog-fill"]', scr).style.width =
-      st.scn === 3 ? "188px" : "144.81px";
+      st.scn >= 3 ? "188px" : "144.81px";
     q('[data-h="ans-dot"]', scr).classList.toggle("is-off", !st.dot);
     const n = {
       all: TOTAL + 1,
@@ -4781,7 +4756,7 @@ body.only .off{display:none}
     // guide scenario → data: 1 and 2 before the cancel (8:50), 3 after it, 4 after the start (9:41).
     // 5 (추가 제안, 9:00) uses the data after the cancel; 근당종근당's notification has been seen,
     // so the lock only has 모임장봇 until 앙띠 answers
-    fresh(n === 4 ? 3 : n === 3 || n === 5 ? 2 : 1);
+    fresh(n === 4 ? 4 : n === 3 || n === 5 ? 2 : 1);
     if (n === 5) {
       st.notif = null;
       st.dot = false;
@@ -4848,7 +4823,8 @@ body.only .off{display:none}
 /* 시작: 장면 1 (또는 ?s=), 주소로 화면·시트 바로 열기 (?p= ?ps= ?h= ?hs= ?pd= ?hd=) */
 (function () {
   const q = Proto.params;
-  const s = Math.min(5, Math.max(1, parseInt(q.get('s') || '1', 10) || 1));
+  /* ?s= 는 화면 번호 1~3 (안쪽 장면 2~4) */
+  const s = Math.min(3, Math.max(1, parseInt(q.get('s') || '1', 10) || 1)) + 1;
   Proto._setScenario(s);
   const P = Proto.phone('P'), H = Proto.phone('H');
   P._instant(true); H._instant(true);
